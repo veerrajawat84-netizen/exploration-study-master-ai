@@ -1,0 +1,6 @@
+{
+  "name": "Study Master",
+  "description": "EXPLORATION Study Master AI Ultimate 4.0 — Class 8 LMS with all 6 NCERT books, AI study assistant, photo question solver, notes generator, answer checker, exams, flashcards, planner, focus timer, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

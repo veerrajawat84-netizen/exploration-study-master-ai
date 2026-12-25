@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user profile and study preferences for a Class 8 LMS member.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display name shown in the app." },
+        "email": { "type": "string", "description": "Private email address (owner-only)." },
+        "studentClass": { "type": "string", "description": "Class level, e.g., Class 8." },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER", "PARENT", "ADMIN"], "description": "Selected workspace view role (ADMIN cannot be self-assigned)." },
+        "schoolName": { "type": "string", "description": "Optional school name." },
+        "darkMode": { "type": "boolean", "description": "Dark theme preference." },
+        "ttsLanguage": { "type": "string", "enum": ["en-IN", "hi-IN"], "description": "Voice learning language." },
+        "leaderboardVisible": { "type": "boolean", "description": "Whether user opts into leaderboard." },
+        "streakDays": { "type": "integer", "description": "Current consecutive study streak in days." },
+        "totalPoints": { "type": "integer", "description": "Total learning XP points." },
+        "totalFocusMinutes": { "type": "integer", "description": "Accumulated focus timer minutes." },
+        "lastActiveDate": { "type": "string", "description": "ISO date string YYYY-MM-DD." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "studentClass", "role", "darkMode", "ttsLanguage", "leaderboardVisible", "streakDays", "totalPoints", "totalFocusMinutes", "lastActiveDate", "createdAt", "updatedAt"]
+    },
+    "ChapterProgress": {
+      "title": "Chapter Progress",
+      "description": "Tracks study completion status and mastery score per textbook chapter.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "chapterNumber": { "type": "integer" },
+        "chapterTitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "READING", "REVISED", "MASTERED"] },
+        "completionPercent": { "type": "integer" },
+        "bookmarked": { "type": "boolean" },
+        "bestScore": { "type": "integer" },
+        "attempts": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "chapterNumber", "chapterTitle", "status", "completionPercent", "bookmarked", "bestScore", "attempts", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "Study Note",
+      "description": "Digital notebook page, chapter note, or AI-generated revision note.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "bookId": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "content": { "type": "string" },
+        "noteType": { "type": "string", "enum": ["PERSONAL", "CHAPTER", "AI_GENERATED", "REVISION"] },
+        "bookmarked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "bookId", "chapterTitle", "content", "noteType", "bookmarked", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Smart flashcard with spaced repetition scheduling metadata.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "front": { "type": "string" },
+        "back": { "type": "string" },
+        "hint": { "type": "string" },
+        "mastered": { "type": "boolean" },
+        "intervalDays": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "nextReviewEpoch": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "front", "back", "mastered", "intervalDays", "easeFactor", "reviewCount", "nextReviewEpoch", "createdAt", "updatedAt"]
+    },
+    "PlannerTask": {
+      "title": "Planner Task",
+      "description": "Daily/weekly study planner item, homework task, revision goal, or timetable slot.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "taskType": { "type": "string", "enum": ["HOMEWORK", "REVISION", "GOAL", "TIMETABLE"] },
+        "dueDate": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "taskType", "dueDate", "timeSlot", "completed", "priority", "createdAt", "updatedAt"]
+    },
+    "ExamResult": {
+      "title": "Exam Result",
+      "description": "Recorded exam or quiz attempt for performance analytics and weak area detection.",
+      "type": "object",
+      "properties": {
+        "examTitle": { "type": "string" },
+        "examType": { "type": "string", "enum": ["DAILY_QUIZ", "CHAPTER_TEST", "SUBJECT_TEST", "WEEKLY_TEST", "MONTHLY_TEST", "FULL_SYLLABUS", "PRACTICE", "MOCK"] },
+        "subject": { "type": "string" },
+        "bookId": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "grade": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "weakTopics": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examTitle", "examType", "subject", "bookId", "chapterTitle", "score", "totalQuestions", "percentage", "grade", "durationSeconds", "weakTopics", "createdAt"]
+    },
+    "StudySession": {
+      "title": "Study Session",
+      "description": "Focus timer or Pomodoro session history entry.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "mode": { "type": "string", "enum": ["POMODORO", "SHORT_BREAK", "LONG_BREAK", "CUSTOM"] },
+        "durationMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "mode", "durationMinutes", "completed", "createdAt"]
+    },
+    "Notebook": {
+      "title": "Notebook",
+      "description": "Subject notebook container for organizing notes.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "colorKey": { "type": "string" },
+        "pageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "colorKey", "pageCount", "createdAt", "updatedAt"]
+    },
+    "QuestionBookmark": {
+      "title": "Question Bookmark",
+      "description": "Saved important question and exam-ready answer.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "chapterTitle": { "type": "string" },
+        "questionText": { "type": "string" },
+        "answerText": { "type": "string" },
+        "marks": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "chapterTitle", "questionText", "answerText", "marks", "createdAt"]
+    },
+    "AiHistoryEntry": {
+      "title": "AI History Entry",
+      "description": "Saved AI tutor, photo solver, notes generator, or answer checker interaction.",
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string" },
+        "subject": { "type": "string" },
+        "prompt": { "type": "string" },
+        "response": { "type": "string" },
+        "language": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mode", "subject", "prompt", "response", "language", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform or class announcement published by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "authorName", "authorId", "createdAt"]
+    },
+    "SharedExam": {
+      "title": "Shared Exam",
+      "description": "Teacher or admin created custom exam with questions JSON.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "examType": { "type": "string" },
+        "durationMinutes": { "type": "integer" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "questionsCount": { "type": "integer" },
+        "questionsJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "examType", "durationMinutes", "creatorId", "creatorName", "questionsCount", "questionsJson", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Opt-in anonymized learning leaderboard entry without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "points": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "masteredChapters": { "type": "integer" },
+        "badge": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "points", "streakDays", "masteredChapters", "badge", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences."
+    },
+    "/users/{userId}/chapterProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "User chapter completion and mastery status."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "User personal, chapter, and AI-generated notes."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "User flashcards with spaced repetition."
+    },
+    "/users/{userId}/plannerTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PlannerTask" },
+      "description": "User study planner tasks and homework."
+    },
+    "/users/{userId}/examResults/{resultId}": {
+      "schema": { "$ref": "#/entities/ExamResult" },
+      "description": "User exam and quiz attempt history."
+    },
+    "/users/{userId}/studySessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySession" },
+      "description": "User focus timer sessions."
+    },
+    "/users/{userId}/notebooks/{notebookId}": {
+      "schema": { "$ref": "#/entities/Notebook" },
+      "description": "User digital notebooks."
+    },
+    "/users/{userId}/questionBookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/QuestionBookmark" },
+      "description": "User bookmarked important questions."
+    },
+    "/users/{userId}/aiHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/AiHistoryEntry" },
+      "description": "User saved AI interactions."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Admin-published announcements readable by authenticated users."
+    },
+    "/sharedExams/{examId}": {
+      "schema": { "$ref": "#/entities/SharedExam" },
+      "description": "Custom exams created by teachers or admins."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Opt-in leaderboard entries containing no PII."
+    }
+  }
+}
