@@ -22,20 +22,30 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Prepare debug keystore
+      - name: Prepare release keystore
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f debug.keystore ]; then
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ] && [ -n "$SECRET_STORE_PASSWORD" ] && [ -n "$SECRET_KEY_PASSWORD" ]; then
+            printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            echo "STORE_PASS=$SECRET_STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_PASS=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
+          else
+            RAND_PASS="$(openssl rand -hex 16)"
+            echo "::add-mask::$RAND_PASS"
+            echo "STORE_PASS=$RAND_PASS" >> "$GITHUB_ENV"
+            echo "KEY_PASS=$RAND_PASS" >> "$GITHUB_ENV"
             keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
+              -keystore my-upload-key.jks \
+              -storepass "$RAND_PASS" \
+              -alias upload \
+              -keypass "$RAND_PASS" \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -dname "CN=Study Master,O=Exploration,C=IN"
           fi
 
       - name: Restore google-services.json (optional)
@@ -54,19 +64,49 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Build Debug APK
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Build Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ env.STORE_PASS }}
+          KEY_PASSWORD: ${{ env.KEY_PASS }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Align & Sign APK (v1 + v2 + v3)
+        env:
+          STORE_PASSWORD: ${{ env.STORE_PASS }}
+          KEY_PASSWORD: ${{ env.KEY_PASS }}
+        run: |
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          RAW_APK="app/build/outputs/apk/release/app-release.apk"
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+          FINAL_APK="StudyMaster-v1.0.apk"
+          if ! "$ZIPALIGN" -f -P 16 4 "$RAW_APK" "$ALIGNED_APK" 2>/dev/null; then
+            "$ZIPALIGN" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
+          fi
+          "$APKSIGNER" sign \
+            --ks my-upload-key.jks \
+            --ks-key-alias upload \
+            --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$FINAL_APK" \
+            "$ALIGNED_APK"
+          "$APKSIGNER" verify --verbose "$FINAL_APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StudyMaster-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: StudyMaster-release-apk
+          path: StudyMaster-v1.0.apk
 
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0-build-${{ github.run_number }}
           name: Study Master v1.0 (Build ${{ github.run_number }})
-          body: Automated Android APK build for Study Master.
-          files: app/build/outputs/apk/debug/app-debug.apk
+          body: Signed non-debuggable Android Release APK (v1+v2+v3 signing, 16KB page aligned) for Study Master.
+          files: StudyMaster-v1.0.apk
